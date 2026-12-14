@@ -1,1 +1,13 @@
+# Virtual environment
 env/
+
+# PyCharm configuration
+.idea/
+
+# Python cache
+__pycache__/
+*.pyc
+
+# Generated financial data
+output.csv
+raw_transactions.csv
