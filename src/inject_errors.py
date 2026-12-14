@@ -39,22 +39,6 @@ def invalid_transaction_status():
     indexes = random.sample(range(len(df)), 5)
     df.loc[indexes, "status"] = "invalid"
 
-def error_injection_summary():
-    total_transactions_sum = len(df)
-    missing_department_names_sum = df["department"].isna().sum()
-    missing_dates_sum = df["date"].isna().sum()
-    duplicate_transaction_ids_sum = df["transaction_id"].duplicated().sum()
-    negative_amounts_sum = (df["amount"] < 0).sum()
-    invalid_transaction_status_sum = (df["transaction_status"] == "invalid").sum()
-
-    print(f"----------Error Injection Summary----------\n"
-          f"Total transactions: {total_transactions_sum}\n"
-          f"Missing departments: {missing_department_names_sum}\n"
-          f"Missing dates: {missing_dates_sum}\n"
-          f"Duplicate IDs (excess): {duplicate_transaction_ids_sum}\n"
-          f"Negative amounts: {negative_amounts_sum}\n"
-          f"Invalid statuses: {invalid_transaction_status_sum}")
-
 missing_department_names()
 missing_dates()
 invalid_transaction_status()
