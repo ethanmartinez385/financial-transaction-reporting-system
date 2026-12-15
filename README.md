@@ -30,10 +30,10 @@ This project is currently in the early stages of development.
 
 - [x] Define project objectives
 - [x] Document system requirements
-- [ ] Design system architecture
-- [ ] Design database schema
-- [ ] Generate simulated financial data
-- [ ] Implement transaction processing
+- [x] Design system architecture
+- [x] Design database schema
+- [x] Generate simulated financial data
+- [x] Implement transaction processing
 - [ ] Implement data validation
 - [ ] Implement financial reporting
 - [ ] Conduct system testing
