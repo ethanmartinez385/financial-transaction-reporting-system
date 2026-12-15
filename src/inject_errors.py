@@ -10,40 +10,37 @@ random.seed(42) # Same rows selected against same input data
 
 df = pd.read_csv('output.csv')
 
-def missing_department_names():
+def random_number():
+    """generates 30 random numbers from 500"""
+    return random.sample(range(len(df)), 30)
+
+def missing_department_names(index):
     """replaces 5 random department names with None"""
-    indexes = random.sample(range(len(df)), 5)  # Selecting a random sample of 5 from 500
-    df.loc[indexes, "department"] = None
+    df.loc[index[:5], "department"] = None
 
-def missing_dates():
+def missing_dates(index):
     """replaces 5 random dates with None"""
-    indexes = random.sample(range(len(df)), 5)
-    df.loc[indexes, "date"] = None
+    df.loc[index[5:10], "date"] = None
 
-def duplicate_transaction_ids():
+def duplicate_transaction_ids(index):
     """duplicates 5 randomly selected transaction IDs"""
-    selected_indexes = random.sample(range(len(df)), 10)
-    indexes = selected_indexes[:5]
-    indexes_second_set = selected_indexes[5:]
-
-    for target, source in zip (indexes, indexes_second_set):
+    for target, source in zip (index[10:15], index[15:20]):
             df.loc[target, "transaction_id"] = df.loc[source, "transaction_id"]
 
-def negative_amounts():
+def negative_amounts(index):
     """replaces 5 random amounts with negatives"""
-    indexes = random.sample(range(len(df)), 5)
-    df.loc[indexes, "amount"] = -abs(df.loc[indexes, "amount"]) # Takes the absolute value and converts to a negative
+    df.loc[index[20:25], "amount"] = -abs(df.loc[index[20:25], "amount"]) # Takes the absolute value and converts to a negative
 
-def invalid_transaction_status():
+def invalid_transaction_status(index):
     """replaces 5 random transaction status with invalid"""
-    indexes = random.sample(range(len(df)), 5)
-    df.loc[indexes, "status"] = "invalid"
+    df.loc[index[25:30], "status"] = "invalid"
 
-missing_department_names()
-missing_dates()
-invalid_transaction_status()
-negative_amounts()
-duplicate_transaction_ids()
+indexes = random_number()
+missing_department_names(indexes)
+missing_dates(indexes)
+invalid_transaction_status(indexes)
+negative_amounts(indexes)
+duplicate_transaction_ids(indexes)
 
 df.to_csv('raw_transactions.csv', index=False)
 
