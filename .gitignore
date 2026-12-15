@@ -11,3 +11,5 @@ __pycache__/
 # Generated financial data
 output.csv
 raw_transactions.csv
+validation_report.csv
+duplicate_transactions.csv
