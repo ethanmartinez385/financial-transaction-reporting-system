@@ -5,37 +5,9 @@
 from random import randint
 from faker import Faker
 import csv
-fake = Faker()
-#print(dir(fake))
-
-# Lists
-departments = [
-    "Information Technology",
-    "Finance",
-    "Human Resources",
-    "Operations",
-    "Procurement",
-    "Administration",
-]
-categories = [
-    "Software",
-    "Hardware",
-    "Office Supplies",
-    "Travel",
-    "Contract Services",
-    "Maintenance",
-    "Training",
-]
-statuses = [
-    "Paid",
-    "Pending",
-    "Failed",
-]
-
-transactions_list = []
 
 # Defs
-def financial_data_generator():
+def financial_data_generator(x, departments, categories, statuses, transactions_list, fake):
     transactions_dictionary = {
         "transaction_id": f"TX-{x:04d}",
         "date": fake.date_this_year(),
@@ -48,10 +20,42 @@ def financial_data_generator():
 
     transactions_list.append(transactions_dictionary)
 
-for x in range(1,501):
-    financial_data_generator()
+def main():
+    fake = Faker()
 
-with open("output.csv", "w", newline="") as f:
-    writer = csv.DictWriter(f,fieldnames=transactions_list[0].keys())
-    writer.writeheader()
-    writer.writerows(transactions_list)
+    # Lists
+    departments = [
+        "Information Technology",
+        "Finance",
+        "Human Resources",
+        "Operations",
+        "Procurement",
+        "Administration",
+    ]
+    categories = [
+        "Software",
+        "Hardware",
+        "Office Supplies",
+        "Travel",
+        "Contract Services",
+        "Maintenance",
+        "Training",
+    ]
+    statuses = [
+        "Paid",
+        "Pending",
+        "Failed",
+    ]
+    transactions_list = []
+
+    for x in range(1,501):
+        financial_data_generator(x, departments, categories, statuses, transactions_list, fake)
+
+    with open("output.csv", "w", newline="") as f:
+        writer = csv.DictWriter(f,fieldnames=transactions_list[0].keys())
+        writer.writeheader()
+        writer.writerows(transactions_list)
+    print(f"Generated {len(transactions_list)} transactions")
+
+if __name__ == "__main__":
+    main()

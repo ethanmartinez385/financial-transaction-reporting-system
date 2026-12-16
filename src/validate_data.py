@@ -5,25 +5,26 @@ import pandas as pd
 from tabulate import tabulate
 import sys
 
-# Columns
-expected = ["transaction_id", "date", "department", "vendor", "category", "amount", "status"]
+def load_data(filepath):
+    try:
+        df = pd.read_csv(filepath)
 
-try:
-    df = pd.read_csv('raw_transactions.csv')
+    except pd.errors.EmptyDataError:
+        sys.exit("The CSV file is empty")
 
-except pd.errors.EmptyDataError:
-    sys.exit("The CSV file is empty")
+    except FileNotFoundError:
+        sys.exit("Error: Transaction file not found")
 
-except FileNotFoundError:
-    sys.exit("Error: Transaction file not found")
+    # Columns
+    expected = ["transaction_id", "date", "department", "vendor", "category", "amount", "status"]
+    missing = set(expected) - set(df.columns)
 
-missing = set(expected) - set(df.columns)
+    if missing:
+        sys.exit(f"Error: Missing required columns: {missing}")
 
-if missing:
-    sys.exit(f"Error: Missing required columns: {missing}")
-
-if df.empty:
-    sys.exit("Error: No transactions found")
+    if df.empty:
+        sys.exit("Error: No transactions found")
+    return df
 
 def get_validation_rules(df):
     valid_statuses = ["Paid", "Pending", "Failed"]
@@ -51,39 +52,46 @@ def get_validation_rules(df):
         },
     }
 
-    invalid_mask = (
-                df["department"].isna()
-                | df["date"].isna()
-                | df["transaction_id"].duplicated(keep=False)
-                | (df["amount"] < 0)
-                | ~df["status"].isin(valid_statuses)
-    )
+    invalid_mask = pd.Series(False, index=df.index)
+
+    for error, rule in validation_rules.items():
+        mask = rule["mask"]
+        invalid_mask |= mask
+
+    # (invalid_mask).sum() counts invalid transactions
+    #(~invalid_mask).sum() counts valid transactions
 
     return validation_rules, valid_statuses, invalid_mask
 
-def data_validation_summary():
+def data_validation_summary(df):
     validation_rules, valid_statuses, invalid_mask = get_validation_rules(df)
+
+    error_counts = {}
 
     total_errors = 0
 
     for error, rule in validation_rules.items():
         mask = rule["mask"]
         total_errors += mask.sum()
+        count = mask.sum()
+
+        error_counts[error] = count
+
 
     total_transactions_sum = len(df)
 
-    print(f"----------Error Injection Summary----------\n"
-          f"Total transactions: {total_transactions_sum}\n"
+    print(f"----------Validation Summary----------\n"
+          f"\nTotal transactions: {total_transactions_sum}\n"
           f"Total errors: {total_errors}\n"
-          f"Unique errors flagged: {len(df.index[invalid_mask])}\n"
+          f"Invalid transactions: {invalid_mask.sum()}\n"
+          f"Valid transactions: {(~invalid_mask).sum()}\n"
           f"Percentage of records passing validation: {((~invalid_mask).sum() / len(df)) * 100:.2f}%\n"
-          f"Records involved in duplicate IDs: {validation_rules["Duplicate transaction ID"]["mask"].sum()}\n"
-          f"Missing departments: {validation_rules["Missing department"]["mask"].sum()}\n"
-          f"Missing dates: {validation_rules["Missing date"]["mask"].sum()}\n"
-          f"Negative amounts: {validation_rules["Negative amount"]["mask"].sum()}\n"
-          f"Invalid statuses: {validation_rules["Invalid status"]["mask"].sum()}\n")
+          f"\n----------Error Breakdown----------\n")
+    for error, count in error_counts.items():
+        print(f"{error}: {count}")
+    print("\n")
 
-def validation_report():
+def validation_report(df):
     validation_rules, valid_statuses, invalid_mask = get_validation_rules(df)
     id_list = []
 
@@ -114,5 +122,11 @@ def validation_report():
         columns=["Row index", "Transaction ID", "Field", "Value", "Error"]
     ).to_csv('validation_report.csv', index=False)
 
-data_validation_summary()
-validation_report()
+def main():
+    df = load_data('raw_transactions.csv')
+
+    data_validation_summary(df)
+    validation_report(df)
+
+if __name__ == "__main__":
+    main()
