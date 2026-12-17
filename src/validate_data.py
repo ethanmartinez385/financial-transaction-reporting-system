@@ -29,10 +29,54 @@ def load_data(filepath):
 def get_validation_rules(df):
     valid_statuses = ["Paid", "Pending", "Failed"]
 
+    valid_departments = [
+        "Information Technology",
+        "Finance",
+        "Human Resources",
+        "Operations",
+        "Procurement",
+        "Administration",
+    ]
+
+    valid_categories = [
+        "Software",
+        "Hardware",
+        "Office Supplies",
+        "Travel",
+        "Contract Services",
+        "Maintenance",
+        "Training",
+    ]
+
+    converted_dates = pd.to_datetime(
+        df["date"],
+        format="%Y-%m-%d",
+        errors="coerce"
+    )
+
+    converted_amounts = pd.to_numeric(
+        df["amount"],
+        errors="coerce"
+    )
+
+    valid_format_mask = (df["transaction_id"].str.fullmatch(r"TX-[0-9]{4}", na=False))
+
     validation_rules = {
         "Missing department": {
             "field": "department",
             "mask": df["department"].isna(),
+        },
+        "Invalid department": {
+            "field": "department",
+            "mask": df["department"].notna() & ~df["department"].isin(valid_departments),
+        },
+        "Missing category": {
+            "field": "category",
+            "mask": df["category"].isna(),
+        },
+        "Invalid category": {
+            "field": "category",
+            "mask": df["category"].notna() & ~df["category"].isin(valid_categories),
         },
         "Missing date": {
             "field": "date",
@@ -44,11 +88,31 @@ def get_validation_rules(df):
         },
         "Negative amount": {
             "field": "amount",
-            "mask": df["amount"] < 0,
+            "mask": converted_amounts < 0,
         },
         "Invalid status": {
             "field": "status",
             "mask": ~df["status"].isin(valid_statuses),
+        },
+        "Malformed date": {
+            "field": "date",
+            "mask": df["date"].notna() & converted_dates.isna(),
+        },
+        "Nonnumeric amount": {
+            "field": "amount",
+            "mask": df["amount"].notna() & converted_amounts.isna(),
+        },
+        "Missing amount": {
+            "field": "amount",
+            "mask": df["amount"].isna(),
+        },
+        "Invalid transaction ID": {
+            "field": "transaction_id",
+            "mask": df["transaction_id"].notna() & ~valid_format_mask,
+        },
+        "Missing ID": {
+            "field": "transaction_id",
+            "mask": df["transaction_id"].isna(),
         },
     }
 
@@ -57,9 +121,6 @@ def get_validation_rules(df):
     for error, rule in validation_rules.items():
         mask = rule["mask"]
         invalid_mask |= mask
-
-    # (invalid_mask).sum() counts invalid transactions
-    #(~invalid_mask).sum() counts valid transactions
 
     return validation_rules, valid_statuses, invalid_mask
 
@@ -72,9 +133,9 @@ def data_validation_summary(df):
 
     for error, rule in validation_rules.items():
         mask = rule["mask"]
-        total_errors += mask.sum()
-        count = mask.sum()
+        count = int(mask.sum())
 
+        total_errors += count
         error_counts[error] = count
 
 

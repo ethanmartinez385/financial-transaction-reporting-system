@@ -13,3 +13,6 @@ output.csv
 raw_transactions.csv
 validation_report.csv
 duplicate_transactions.csv
+
+# Practice files
+practice.py
